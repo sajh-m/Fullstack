@@ -1,7 +1,6 @@
 <?php
   require_once 'functions.php';
 
-  // Each course is its own array; "category" holds Level, Length and Modules
   $featuredCourses = [
     [
       "title" => "HTML Fundamentals",
@@ -37,7 +36,6 @@
     ]
   ];
 
-  // Function calls (functions live in functions.php)
   $beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
   $courseSummaries = getCourseSummaries($featuredCourses);
   $totalWeeks      = getTotalWeeks($featuredCourses);
@@ -48,22 +46,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="LearnHub - a student learning resource platform with courses, study materials, tutorials and announcements.">
-  <title>LearnHub | Student Learning Resource Platform</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <title>TechPool | Student Learning Resource Platform</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- HEADER / BRANDING -->
   <header class="site-header">
     <div class="brand">
-      <span class="logo" aria-hidden="true">LH</span>
+      <img class="logo" src="images/logo.svg" alt="LearnHub logo">
       <div>
-        <h1>LearnHub</h1>
-        <p class="tagline">Your one-stop student learning resource platform</p>
+        <h1>TechPool</h1>
+        <p class="tagline">student learning resource platform</p>
       </div>
     </div>
 
-    <!-- NAVIGATION (Flexbox) -->
     <nav class="main-nav" aria-label="Main navigation">
       <ul>
         <li><a href="#home">Home</a></li>
@@ -77,10 +74,9 @@
     </nav>
   </header>
 
-  <!-- HERO -->
   <section class="hero" id="home">
     <div class="hero-text">
-      <h2>Learn smarter, not harder.</h2>
+      <h2>Learn <span class="hl">smarter</span>, not harder.</h2>
       <p>Access courses, tutorials, study guides and multimedia lessons designed to help every student succeed. Start exploring today.</p>
       <a class="btn" href="#courses">Browse Courses</a>
       <a class="btn btn-outline" href="#media">Watch &amp; Listen</a>
@@ -91,12 +87,10 @@
     </figure>
   </section>
 
-  <!-- MAIN LAYOUT (Grid: content + sidebar) -->
   <div class="page-layout">
 
     <main>
 
-      <!-- COURSES -->
       <section id="courses" class="section">
         <h2>Featured Courses</h2>
         <p>Pick a course below and begin your learning journey. All courses are free for enrolled students.</p>
@@ -106,10 +100,10 @@
           <article class="card">
             <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
             <div class="card-body">
+              <span class="tag"><?= $course["category"]["Level"] ?></span>
               <h3><?= $course["title"] ?></h3>
               <p><?= $course["description"] ?></p>
               <ul>
-                <li>Level: <?= $course["category"]["Level"] ?></li>
                 <li>Duration: <?= $course["category"]["Length"] ?></li>
                 <li>Modules: <?= $course["category"]["Modules"] ?></li>
               </ul>
@@ -120,7 +114,6 @@
         </div>
       </section>
 
-      <!-- BEGINNER COURSES (array_filter via getCoursesByLevel) -->
       <section id="beginner" class="section">
         <h2>Beginner Courses</h2>
         <p>New to web development? Start with these beginner-friendly courses.</p>
@@ -130,10 +123,10 @@
           <article class="card">
             <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
             <div class="card-body">
+              <span class="tag"><?= $course["category"]["Level"] ?></span>
               <h3><?= $course["title"] ?></h3>
               <p><?= $course["description"] ?></p>
               <ul>
-                <li>Level: <?= $course["category"]["Level"] ?></li>
                 <li>Duration: <?= $course["category"]["Length"] ?></li>
                 <li>Modules: <?= $course["category"]["Modules"] ?></li>
               </ul>
@@ -144,7 +137,6 @@
         </div>
       </section>
 
-      <!-- COURSE AT A GLANCE (array_map via getCourseSummaries) + TOTAL (array_reduce) -->
       <section id="glance" class="section">
         <h2>Course at a Glance</h2>
         <ul class="glance-list">
@@ -155,7 +147,6 @@
         <p class="total">Total study time: <?= formatDuration($totalWeeks) ?></p>
       </section>
 
-      <!-- STUDY MATERIALS -->
       <section id="materials" class="section">
         <h2>Study Materials</h2>
         <p>Organised resources to help you revise and practise.</p>
@@ -164,16 +155,15 @@
           <article class="material wide">
             <figure>
               <img src="images/library.svg" alt="Illustration of colourful books standing on a shelf">
-              <figcaption>Figure 1: The LearnHub digital library holds notes, e-books and past papers.</figcaption>
+              <figcaption>Learn from other resources too!</figcaption>
             </figure>
             <div>
               <h3>Digital Library</h3>
               <p>Browse our growing collection of lecture notes, e-books and past exam papers. Use the checklist below to plan your revision.</p>
               <ol>
                 <li>Download the weekly lecture notes</li>
-                <li>Complete the practice exercises</li>
-                <li>Attempt a past paper under timed conditions</li>
-                <li>Review feedback and revise weak topics</li>
+                <li>Learn Offline</li>
+                <li>Get other trusted resources</li>
               </ol>
             </div>
           </article>
@@ -210,36 +200,33 @@
         </div>
       </section>
 
-      <!-- MULTIMEDIA -->
       <section id="media" class="section">
         <h2>Multimedia Lessons</h2>
-        <p>Prefer to watch or listen? Try our video and audio resources.</p>
+        <p>Made by our Students! Try our audio/video resources.</p>
 
         <div class="media-flex">
           <article class="media-item">
-            <h3>Video: Welcome to LearnHub</h3>
-            <video controls preload="metadata" poster="images/video-poster.jpg" width="640" height="360">
-              <source src="media/intro-video.mp4" type="video/mp4">
+            <h3>Thank You!</h3>
+            <video controls poster="images/video-poster.jpg" width="640" height="360">
+              <source src="media/thankyou.mp4" type="video/mp4">
               Your browser does not support the video element.
             </video>
             <p class="caption">A short introduction to the platform and how to get started.</p>
           </article>
 
           <article class="media-item">
-            <h3>Audio: Study Tips Podcast</h3>
-            <img class="audio-img" src="images/campus.svg" alt="Illustration of two students representing the student community">
-            <audio controls preload="metadata">
-              <source src="media/study-podcast-intro.mp3" type="audio/mpeg">
+            <h3>Student's Contribution: AI Podcast</h3>
+           <video controls>
+              <source controls src="media/podcast.mp4" type="video/mp4" width="960" height="540">
               Your browser does not support the audio element.
-            </audio>
-            <p class="caption">Listen to our podcast intro for weekly study tips from fellow students.</p>
+            </video>
+            <p class="caption">Listen to a short AI podcast setup built by our fellow students</p>
           </article>
         </div>
       </section>
 
     </main>
 
-    <!-- SIDEBAR -->
     <aside class="sidebar" id="announcements">
       <section class="widget">
         <h2>Announcements</h2>
@@ -275,10 +262,9 @@
 
   </div>
 
-  <!-- FOOTER (Grid) -->
   <footer class="site-footer" id="contact">
     <section>
-      <h2>LearnHub</h2>
+      <h2>TechPool</h2>
       <p>Helping students learn, build and grow since 2026.</p>
     </section>
     <section>
@@ -291,10 +277,10 @@
     </section>
     <section>
       <h2>Contact</h2>
-      <p>Email: <a href="mailto:support@learnhub.example">support@learnhub.example</a></p>
+      <p>Email: <a href="mailto:support@techpool.example">support@techpool.example</a></p>
       <p>Kathmandu, Nepal</p>
     </section>
-    <p class="copyright">&copy; 2026 LearnHub. Built for 5CS045 Full Stack Web Development &ndash; Week 2 Workshop.</p>
+    <p class="copyright">&copy; 2026 TechPool. Built for 5CS045 Full Stack Web Development Workshop.</p>
   </footer>
 
 </body>
