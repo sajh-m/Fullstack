@@ -1,7 +1,8 @@
 <?php
-$page = $page ?? "home";
-$pageTitle = $pageTitle ?? "TechPool";
-function navClass($name, $page) { return $name === $page ? ' aria-current="page"' : ''; }
+
+$page = $page ?? 'home';
+$pageTitle = $pageTitle ?? 'TechPool';
+function navCurrent($name, $page) { return $name === $page ? ' aria-current="page"' : ''; }
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -26,10 +27,11 @@ function navClass($name, $page) { return $name === $page ? ' aria-current="page"
 
     <nav class="main-nav" aria-label="Main navigation">
       <ul>
-        <li><a href="index.php"<?= navClass("home", $page) ?>>Home</a></li>
-        <li><a href="courses.php"<?= navClass("courses", $page) ?>>Courses</a></li>
-        <li><a href="index.php#multimedia">Multimedia</a></li>
-        <li><a href="index.php#footer">Contact</a></li>
+        <li><a href="index.php"<?= navCurrent('home', $page) ?>>Home</a></li>
+        <li><a href="courses.php"<?= navCurrent('courses', $page) ?>>Courses</a></li>
+        <li><a href="videos.php"<?= navCurrent('videos', $page) ?>>Video Resources</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li class="nav-add"><a href="add.php"<?= navCurrent('add', $page) ?>>+ Add course</a></li>
       </ul>
     </nav>
   </header>
