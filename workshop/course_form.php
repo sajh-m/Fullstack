@@ -1,3 +1,6 @@
+<?php
+
+?>
 <?php if ($errors): ?>
   <ul class="errors" role="alert">
     <?php foreach ($errors as $error): ?>
@@ -19,11 +22,11 @@
   <div class="form-row">
     <div>
       <label for="length_weeks">Length (weeks)</label>
-      <input type="text" id="length_weeks" name="length_weeks" inputmode="numeric" value="<?= e($values['length_weeks']) ?>">
+      <input type="number" id="length_weeks" name="length_weeks" inputmode="numeric" value="<?= e($values['length_weeks']) ?>">
     </div>
     <div>
       <label for="modules">Modules</label>
-      <input type="text" id="modules" name="modules" inputmode="numeric" value="<?= e($values['modules']) ?>">
+      <input type="number" id="modules" name="modules" inputmode="numeric" value="<?= e($values['modules']) ?>">
     </div>
   </div>
 

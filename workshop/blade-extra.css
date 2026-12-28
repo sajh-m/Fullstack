@@ -1,0 +1,4 @@
+
+/* ===== Week 6: friendly empty messages span the whole list ===== */
+.course-list > .empty,
+.video-list > .empty { grid-column: 1 / -1; }

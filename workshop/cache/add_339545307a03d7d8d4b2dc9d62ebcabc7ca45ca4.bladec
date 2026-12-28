@@ -1,0 +1,20 @@
+<?php $_shouldextend[1]=1; ?>
+
+<?php $this->startSection('title', 'Add course'); ?>
+
+<?php $this->startSection('content'); ?>
+ <section class="page-banner">
+ <h2>Add a course</h2>
+ <p>Fill in the details below. Fields and the image are checked on the server before saving.</p>
+ </section>
+
+ <div class="page-layout form-page">
+ <main>
+ <section class="section">
+ <?php echo $this->runChild('partials.course-form'); ?>
+ </section>
+ </main>
+ </div>
+<?php $this->stopSection(); ?>
+
+<?php if (isset($_shouldextend[1])) { echo $this->runChild('layout'); } ?>

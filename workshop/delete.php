@@ -1,6 +1,8 @@
 <?php
+require __DIR__ . '/auth_check.php';
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
+require __DIR__ . '/blade.php';
 
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 if ($id === false || $id < 1) {
@@ -21,7 +23,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $del = $pdo->prepare('DELETE FROM courses WHERE course_id = :id');
         $del->execute(['id' => $id]);
 
-        // The record is gone: remove its uploaded image too.
         if (!empty($course['thumbnail_file'])) {
             $path = __DIR__ . '/uploads/' . basename($course['thumbnail_file']);
             if (is_file($path)) {
@@ -36,33 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$page = 'courses';
-$pageTitle = 'Delete course';
-include __DIR__ . '/includes/header.php';
-?>
-
-  <section class="page-banner">
-    <h2>Delete course</h2>
-    <p>This cannot be undone.</p>
-  </section>
-
-  <div class="page-layout form-page">
-    <main>
-      <section class="section">
-        <?php if ($error): ?>
-          <p class="error" role="alert"><?= e($error) ?></p>
-        <?php endif; ?>
-
-        <p>Are you sure you want to delete <strong><?= e($course['title']) ?></strong>?</p>
-
-        <form class="crud-form" method="post">
-          <div class="form-actions">
-            <button class="btn btn-danger" type="submit">Yes, delete</button>
-            <a href="courses.php">Cancel</a>
-          </div>
-        </form>
-      </section>
-    </main>
-  </div>
-
-<?php include __DIR__ . '/includes/footer.php'; ?>
+echo $blade->run('delete', [
+    'page' => 'courses',
+    'course' => $course,
+    'error' => $error,
+]);

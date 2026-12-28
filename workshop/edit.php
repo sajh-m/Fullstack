@@ -1,6 +1,8 @@
 <?php
+require __DIR__ . '/auth_check.php';
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
+require __DIR__ . '/blade.php';
 
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 if ($id === false || $id < 1) {
@@ -30,9 +32,7 @@ $values = [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [$values, $errors] = validateCourse($pdo, $_POST);
-
-    // ----- Secure image upload (validate first, move only when everything passed) -----
-    $maxSize = 2 * 1024 * 1024; // 2 MB
+    $maxSize = 2 * 1024 * 1024;
     $allowed = [
         'image/jpeg' => 'jpg',
         'image/png'  => 'png',
@@ -43,7 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mime = null;
     $file = $_FILES['file'] ?? null;
 
-    // 1. Validate only. Nothing is saved yet.
     if ($file !== null && $file['error'] !== UPLOAD_ERR_NO_FILE) {
         if ($file['error'] !== UPLOAD_ERR_OK) {
             $errors[] = 'The upload failed. Please try again.';
@@ -51,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'File is too large (maximum 2 MB).';
         } else {
             $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $mime = $finfo->file($file['tmp_name']);      // the real type, not the file name
+            $mime = $finfo->file($file['tmp_name']);    
             if (!isset($allowed[$mime])) {
                 $errors[] = 'Only JPG, PNG or WEBP images are allowed.';
                 $mime = null;
@@ -59,7 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 2. Move the file only when every check has passed.
     if (!$errors && $mime !== null) {
         $thumbnailFile = bin2hex(random_bytes(16)) . '.' . $allowed[$mime];
         $uploadedPath  = __DIR__ . '/uploads/' . $thumbnailFile;
@@ -70,7 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 3. Save to the database.
     if (!$errors) {
         try {
             $stmt = $pdo->prepare(
@@ -87,11 +84,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'weeks'       => (int) $values['length_weeks'],
                 'modules'     => (int) $values['modules'],
                 'level'       => (int) $values['level_id'],
-                'thumbnail'   => $thumbnailFile,       // NULL = keep the current image
+                'thumbnail'   => $thumbnailFile,     
                 'id'          => $id,
             ]);
 
-            // The update worked: now remove the old image, if a new one was saved.
             if ($thumbnailFile !== null && !empty($course['thumbnail_file'])) {
                 $oldPath = __DIR__ . '/uploads/' . basename($course['thumbnail_file']);
                 if (is_file($oldPath)) {
@@ -102,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } catch (PDOException $e) {
             if ($uploadedPath !== null && is_file($uploadedPath)) {
-                unlink($uploadedPath);                 // remove the unused new upload
+                unlink($uploadedPath);               
             }
             error_log($e->getMessage());
             $errors[] = 'The record could not be saved. Please try again.';
@@ -112,23 +108,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $levels = getLevels($pdo);
 $currentImage = courseImage($course);
-$buttonText = 'Save changes';
-$page = 'courses';
-$pageTitle = 'Edit course';
-include __DIR__ . '/includes/header.php';
-?>
 
-  <section class="page-banner">
-    <h2>Edit course</h2>
-    <p>Change the details and save. Leave the image empty to keep the current one.</p>
-  </section>
-
-  <div class="page-layout form-page">
-    <main>
-      <section class="section">
-        <?php include __DIR__ . '/includes/course_form.php'; ?>
-      </section>
-    </main>
-  </div>
-
-<?php include __DIR__ . '/includes/footer.php'; ?>
+echo $blade->run('edit', [
+    'page' => 'courses',
+    'errors' => $errors,
+    'values' => $values,
+    'levels' => $levels,
+    'buttonText' => 'Save changes',
+    'currentImage' => $currentImage,
+]);
