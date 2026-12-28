@@ -8,7 +8,7 @@ $stmt = $pdo->prepare(
          FROM courses c
          INNER JOIN levels l ON c.level_id = l.level_id
          ORDER BY c.course_id DESC
-         LIMIT 5
+         LIMIT 10
      ) AS latest
      ORDER BY course_id'
 );
@@ -17,16 +17,16 @@ $courses = $stmt->fetchAll();
 
 $stmt = $pdo->prepare(
     'SELECT * FROM (
-         SELECT v.video_id, v.title, v.youtube_id, v.length_minutes,
-                c.title AS course_title, ch.channel_name
-         FROM videos v
-          INNER JOIN video_course vc ON v.video_id = vc.video_id
-          INNER JOIN courses c ON vc.course_id = c.course_id
-          INNER JOIN channels ch ON v.channel_id = ch.channel_id
-         ORDER BY v.video_id DESC
-         LIMIT 5
-     ) AS latest
-     ORDER BY video_id'
+    SELECT v.video_id, v.title, v.youtube_id, v.length_minutes,
+           c.title AS course_title, ch.channel_name
+    FROM videos v
+    INNER JOIN video_course vc ON v.video_id = vc.video_id
+    INNER JOIN courses c ON vc.course_id = c.course_id
+    INNER JOIN channels ch ON v.channel_id = ch.channel_id
+    ORDER BY v.video_id DESC
+    LIMIT 10
+) AS latest
+ORDER BY video_id'
 );
 $stmt->execute();
 $videos = $stmt->fetchAll();
@@ -37,7 +37,7 @@ $announcements = $stmt->fetchAll();
 
 $page = 'home';
 $pageTitle = 'Home';
-include __DIR__ . '/header.php';
+include __DIR__ . '/includes/header.php';
 ?>
 
   <section class="hero" id="home">
@@ -69,15 +69,15 @@ include __DIR__ . '/header.php';
 
         <div class="slider-track" tabindex="0" aria-label="Course slider">
           <?php foreach ($courses as $course): ?>
-              <a class="slide" href="courses.php?focus=<?= (int) $course['course_id'] ?>">
+            <a class="slide" href="courses.php?focus=<?= (int) $course['course_id'] ?>">
               <img src="<?= e(courseImage($course)) ?>" alt="<?= e($course['alt_text']) ?>">
               <div class="slide-body">
-              <span class="tag"><?= e($course['level_name']) ?></span>
-              <h3><?= e($course['title']) ?></h3>
-              <span class="slide-cta">View course &rarr;</span>
-        </div>
-    </a>
-<?php endforeach; ?>
+                <span class="tag"><?= e($course['level_name']) ?></span>
+                <h3><?= e($course['title']) ?></h3>
+                <span class="slide-cta">View course &rarr;</span>
+              </div>
+            </a>
+          <?php endforeach; ?>
         </div>
       </section>
 
@@ -137,6 +137,7 @@ include __DIR__ . '/header.php';
     </aside>
   </div>
 
+  <!-- THANK YOU + ONGOING PROJECT (place just before the footer include) -->
   <section class="finale" id="thanks">
     <div class="finale-head">
       <h2>Thank you for visiting</h2>
@@ -158,22 +159,26 @@ include __DIR__ . '/header.php';
       <article class="finale-card">
         <span class="status">In progress</span>
         <h3>Ongoing project: TechPool AI Podcast</h3>
-        
+        <p>Short study-tip episodes for students. Episode 1 uses an AI-generated voice over original music, so it is copyright free.</p>
+        <figure>
+          <video controls preload="metadata" poster="images/poster-techpool-podcast.jpg" width="960" height="540">
+            <source src="media/techpool-podcast.mp4" type="video/mp4">
+            Your browser does not support the video element.
+          </video>
+          <figcaption>Episode 1: Three habits for learning web development (about 40 seconds).</figcaption>
+        </figure>
         <p class="audio-label">Audio only version</p>
         <audio controls preload="metadata">
           <source src="media/techpool-podcast.mp3" type="audio/mpeg">
           Your browser does not support the audio element.
         </audio>
-         <figure>
-          <figcaption>Episode 1: Three habits for learning web development.</figcaption>
-        </figure>
         <ul class="roadmap">
-          <li>Episode 1: Trial</li>
-          <li>Episode 1: Full audio in progress</li>
-          <li>Next: Full episode with video</li>
+          <li>Episode 1: published</li>
+          <li>Episode 2: script in progress</li>
+          <li>Next: record with a real voice</li>
         </ul>
       </article>
     </div>
   </section>
 
-<?php include __DIR__ . '/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.php'; ?>

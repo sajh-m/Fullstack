@@ -2,7 +2,8 @@
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
 
-$perPage = 6;    
+$perPage = 6;  
+
 if (isset($_GET['focus']) && !isset($_GET['page'])) {
     $focusId = filter_var($_GET['focus'], FILTER_VALIDATE_INT);
     if ($focusId !== false && $focusId > 0) {
@@ -19,12 +20,14 @@ if (isset($_GET['focus']) && !isset($_GET['page'])) {
     }
 }
 
+// Which levels exist (only levels that have courses)
 $levelNames = $pdo->query(
     'SELECT DISTINCT l.level_name
      FROM levels l INNER JOIN courses c ON c.level_id = l.level_id
      ORDER BY l.level_id'
 )->fetchAll(PDO::FETCH_COLUMN);
 
+// Search + filter + page come from the URL; they are applied in SQL, not in PHP
 $search = trim($_GET['q'] ?? '');
 $level  = $_GET['level'] ?? '';
 if (!in_array($level, $levelNames, true)) {
@@ -44,15 +47,17 @@ if ($search !== '') {
     $params['q1'] = $like;
     $params['q2'] = $like;
 }
-
+// $where holds only fixed SQL text; every user value is bound below.
 $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 $fromSql  = ' FROM courses c INNER JOIN levels l ON c.level_id = l.level_id';
 
+// Count with the SAME FROM, JOIN and WHERE.
 $count = $pdo->prepare('SELECT COUNT(*)' . $fromSql . $whereSql);
 $count->execute($params);
 $totalRecords = (int) $count->fetchColumn();
 $totalPages   = max(1, (int) ceil($totalRecords / $perPage));
 
+// Fix an out-of-range page before working out the offset.
 $pageNumber = min($pageNumber, $totalPages);
 $offset = ($pageNumber - 1) * $perPage;
 
@@ -70,12 +75,14 @@ $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $courses = $stmt->fetchAll();
 
+// Total study time of ALL matching courses (not only this page)
 $sum = $pdo->prepare('SELECT COALESCE(SUM(c.length_weeks), 0)' . $fromSql . $whereSql);
 $sum->execute($params);
 $matchingWeeks = (int) $sum->fetchColumn();
 $allWeeks      = (int) $pdo->query('SELECT COALESCE(SUM(length_weeks), 0) FROM courses')->fetchColumn();
 $totalCourses  = (int) $pdo->query('SELECT COUNT(*) FROM courses')->fetchColumn();
 
+// Page links keep the search and filter values
 function pageUrl($n, $search, $level) {
     $linkParams = ['page' => $n];
     if ($search !== '') $linkParams['q'] = $search;
@@ -85,7 +92,7 @@ function pageUrl($n, $search, $level) {
 
 $page = 'courses';
 $pageTitle = 'Courses';
-include __DIR__ . '/header.php';
+include __DIR__ . '/includes/header.php';
 ?>
 
   <section class="page-banner">
@@ -187,4 +194,4 @@ include __DIR__ . '/header.php';
     </aside>
   </div>
 
-<?php include __DIR__ . '/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.php'; ?>
