@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/auth_check.php'; 
 require __DIR__ . '/connect.php';
 require __DIR__ . '/functions.php';
 
@@ -21,7 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $del = $pdo->prepare('DELETE FROM courses WHERE course_id = :id');
         $del->execute(['id' => $id]);
 
-        // The record is gone: remove its uploaded image too.
         if (!empty($course['thumbnail_file'])) {
             $path = __DIR__ . '/uploads/' . basename($course['thumbnail_file']);
             if (is_file($path)) {

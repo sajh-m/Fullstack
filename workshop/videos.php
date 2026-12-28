@@ -4,7 +4,7 @@ require __DIR__ . '/functions.php';
 
 $stmt = $pdo->prepare(
     'SELECT DISTINCT c.course_id, c.title
-     FROM courses c INNER JOIN videos v ON v.course_id = c.course_id
+     FROM courses c INNER JOIN video_course vc ON vc.course_id = c.course_id
      ORDER BY c.title'
 );
 $stmt->execute();
@@ -22,7 +22,7 @@ $search  = trim($_GET['q'] ?? '');
 $course  = (int) filter_var($_GET['course'] ?? '', FILTER_VALIDATE_INT);
 $channel = (int) filter_var($_GET['channel'] ?? '', FILTER_VALIDATE_INT);
 if (!in_array($course, array_map('intval', array_column($videoCourses, 'course_id')), true)) {
-    $course = 0;      // ignore anything that is not a real course
+    $course = 0;
 }
 if (!in_array($channel, array_map('intval', array_column($videoChannels, 'channel_id')), true)) {
     $channel = 0;
@@ -31,12 +31,13 @@ if (!in_array($channel, array_map('intval', array_column($videoChannels, 'channe
 $sql = 'SELECT v.video_id, v.title, v.youtube_id, v.length_minutes,
                c.title AS course_title, ch.channel_name
         FROM videos v
-        INNER JOIN courses c   ON v.course_id  = c.course_id
+        INNER JOIN video_course vc ON v.video_id = vc.video_id
+        INNER JOIN courses c ON vc.course_id = c.course_id
         INNER JOIN channels ch ON v.channel_id = ch.channel_id';
 $where  = [];
 $params = [];
 if ($course > 0) {
-    $where[] = 'v.course_id = :course';
+    $where[] = 'vc.course_id = :course';
     $params['course'] = $course;
 }
 if ($channel > 0) {
@@ -82,14 +83,6 @@ include __DIR__ . '/header.php';
             <option value="">All courses</option>
             <?php foreach ($videoCourses as $c): ?>
               <option value="<?= (int) $c['course_id'] ?>"<?= $course === (int) $c['course_id'] ? ' selected' : '' ?>><?= e($c['title']) ?></option>
-            <?php endforeach; ?>
-          </select>
-
-          <label for="channel">Channel</label>
-          <select id="channel" name="channel">
-            <option value="">All channels</option>
-            <?php foreach ($videoChannels as $ch): ?>
-              <option value="<?= (int) $ch['channel_id'] ?>"<?= $channel === (int) $ch['channel_id'] ? ' selected' : '' ?>><?= e($ch['channel_name']) ?></option>
             <?php endforeach; ?>
           </select>
 

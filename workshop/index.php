@@ -8,7 +8,7 @@ $stmt = $pdo->prepare(
          FROM courses c
          INNER JOIN levels l ON c.level_id = l.level_id
          ORDER BY c.course_id DESC
-         LIMIT 10
+         LIMIT 5
      ) AS latest
      ORDER BY course_id'
 );
@@ -20,10 +20,11 @@ $stmt = $pdo->prepare(
          SELECT v.video_id, v.title, v.youtube_id, v.length_minutes,
                 c.title AS course_title, ch.channel_name
          FROM videos v
-         INNER JOIN courses c   ON v.course_id  = c.course_id
-         INNER JOIN channels ch ON v.channel_id = ch.channel_id
+          INNER JOIN video_course vc ON v.video_id = vc.video_id
+          INNER JOIN courses c ON vc.course_id = c.course_id
+          INNER JOIN channels ch ON v.channel_id = ch.channel_id
          ORDER BY v.video_id DESC
-         LIMIT 10
+         LIMIT 5
      ) AS latest
      ORDER BY video_id'
 );
@@ -68,15 +69,15 @@ include __DIR__ . '/header.php';
 
         <div class="slider-track" tabindex="0" aria-label="Course slider">
           <?php foreach ($courses as $course): ?>
-            <a class="slide" href="courses.php?focus=<?= (int) $course['course_id'] ?>">
+              <a class="slide" href="courses.php?focus=<?= (int) $course['course_id'] ?>">
               <img src="<?= e(courseImage($course)) ?>" alt="<?= e($course['alt_text']) ?>">
               <div class="slide-body">
-                <span class="tag"><?= e($course['level_name']) ?></span>
-                <h3><?= e($course['title']) ?></h3>
-                <span class="slide-cta">View course &rarr;</span>
-              </div>
-            </a>
-          <?php endforeach; ?>
+              <span class="tag"><?= e($course['level_name']) ?></span>
+              <h3><?= e($course['title']) ?></h3>
+              <span class="slide-cta">View course &rarr;</span>
+        </div>
+    </a>
+<?php endforeach; ?>
         </div>
       </section>
 

@@ -1,4 +1,8 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    require __DIR__ . '/session_config.php';
+}
+$loggedIn = isset($_SESSION['user_id']);
 
 $page = $page ?? 'home';
 $pageTitle = $pageTitle ?? 'TechPool';
@@ -31,7 +35,13 @@ function navCurrent($name, $page) { return $name === $page ? ' aria-current="pag
         <li><a href="courses.php"<?= navCurrent('courses', $page) ?>>Courses</a></li>
         <li><a href="videos.php"<?= navCurrent('videos', $page) ?>>Video Resources</a></li>
         <li><a href="#contact">Contact</a></li>
+<?php if ($loggedIn): ?>
         <li class="nav-add"><a href="add.php"<?= navCurrent('add', $page) ?>>+ Add course</a></li>
+        <li class="nav-auth"><a href="logout.php">Logout (<?= e($_SESSION['username'] ?? '') ?>)</a></li>
+<?php else: ?>
+        <li class="nav-auth"><a href="login.php"<?= navCurrent('login', $page) ?>>Login</a></li>
+        <li class="nav-add"><a href="register.php"<?= navCurrent('register', $page) ?>>Register</a></li>
+<?php endif; ?>
       </ul>
     </nav>
   </header>
